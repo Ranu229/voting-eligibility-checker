@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voting Eligibility Checker | College Project</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header / Navigation Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="brand-badge">E-Gov Portal</span>
+        <h1>Voting Eligibility Checker</h1>
+        <p class="subtitle">Official Verification & Age Evaluation System</p>
+      </div>
+      <div class="header-meta">
+        <span class="live-clock" id="liveClock">Loading date & time...</span>
+        <button id="themeToggle" class="btn-theme" title="Toggle dark/light theme">🌓 Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <div class="grid-layout">
+      <!-- Input Form Card -->
+      <section class="card form-card">
+        <div class="card-header">
+          <div class="icon-circle">📝</div>
+          <div>
+            <h2>Voter Verification Form</h2>
+            <p>Enter applicant details to verify voting eligibility</p>
+          </div>
+        </div>
+
+        <form id="voterForm" novalidate>
+          <div class="form-group">
+            <label for="fullName">Full Name <span class="required">*</span></label>
+            <input type="text" id="fullName" placeholder="e.g. Rahul Sharma / Sarah Jenkins" required>
+            <span class="error-msg" id="nameError"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="dob">Date of Birth <span class="required">*</span></label>
+              <input type="date" id="dob" required>
+              <span class="error-msg" id="dobError"></span>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="gender">Gender <span class="required">*</span></label>
+              <select id="gender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other / Non-Binary</option>
+              </select>
+              <span class="error-msg" id="genderError"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="citizenship">Citizenship Status <span class="required">*</span></label>
+              <select id="citizenship" required>
+                <option value="Citizen" selected>Citizen of India (or Host Nation)</option>
+                <option value="Non-Citizen">Non-Citizen / Foreign National</option>
+                <option value="Dual">Dual Citizen / Overseas Citizen</option>
+              </select>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="state">State / Province <span class="required">*</span></label>
+              <select id="state" required>
+                <option value="">Select State / Territory</option>
+                <option value="Delhi">Delhi (NCT)</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Other">Other State / Territory</option>
+              </select>
+              <span class="error-msg" id="stateError"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="voterId">Existing Voter ID / EPIC No. <span class="optional">(Optional)</span></label>
+            <input type="text" id="voterId" placeholder="e.g. ABC1234567 (if already registered)">
+            <small class="helper-text">Leave blank if applying for a first-time voter card.</small>
+          </div>
+
+          <!-- Declarations -->
+          <div class="declarations-box">
+            <h4>Legal Declarations</h4>
+            <label class="checkbox-label">
+              <input type="checkbox" id="legalSoundMind" checked>
+              <span>I confirm that the applicant is of sound mind and not declared disqualified under legal statute.</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="noCriminalDisqualification" checked>
+              <span>I confirm the applicant is not currently barred from electoral participation due to corrupt practices.</span>
+            </label>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnCheck">
+              <span>🔍 Check Eligibility</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnSample">
+              <span>🎲 Load Sample Data</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="btnReset">
+              <span>🔄 Reset</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Eligibility Result & Breakdown Card -->
+      <section class="card result-card" id="resultCard">
+        <div class="card-header">
+          <div class="icon-circle">📊</div>
+          <div>
+            <h2>Eligibility Evaluation</h2>
+            <p>Real-time calculation & statutory criteria breakdown</p>
+          </div>
+        </div>
+
+        <!-- Initial Placeholder State -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-illustration">🗳️</div>
+          <h3>Ready for Verification</h3>
+          <p>Fill out the form on the left and click <strong>"Check Eligibility"</strong> to view the detailed age calculation, statutory checks, and voter slip.</p>
+        </div>
+
+        <!-- Populated Result State -->
+        <div id="evaluationContent" class="evaluation-content hidden">
+          <!-- Main Status Banner -->
+          <div class="status-banner" id="statusBanner">
+            <div class="status-icon" id="statusIcon">✅</div>
+            <div class="status-text">
+              <span class="status-title" id="statusTitle">ELIGIBLE TO VOTE</span>
+              <p class="status-description" id="statusDesc">Applicant meets all statutory voting requirements.</p>
+            </div>
+          </div>
+
+          <!-- Age Details Grid -->
+          <div class="age-breakdown-card">
+            <h3>Calculated Chronological Age</h3>
+            <div class="age-display">
+              <div class="age-unit">
+                <span class="number" id="ageYears">0</span>
+                <span class="label">Years</span>
+              </div>
+              <span class="separator">:</span>
+              <div class="age-unit">
+                <span class="number" id="ageMonths">0</span>
+                <span class="label">Months</span>
+              </div>
+              <span class="separator">:</span>
+              <div class="age-unit">
+                <span class="number" id="ageDays">0</span>
+                <span class="label">Days</span>
+              </div>
+            </div>
+            <p class="dob-calc-note" id="dobNote">Reference date: Current Day</p>
+          </div>
+
+          <!-- Checklist of criteria -->
+          <div class="criteria-list">
+            <h4>Statutory Criteria Breakdown</h4>
+            
+            <div class="criteria-item" id="criterionAge">
+              <div class="criteria-indicator"></div>
+              <div class="criteria-body">
+                <strong>Age Threshold (>= 18 Years)</strong>
+                <span class="criteria-detail" id="criterionAgeText">Evaluating...</span>
+              </div>
+            </div>
+
+            <div class="criteria-item" id="criterionCitizenship">
+              <div class="criteria-indicator"></div>
+              <div class="criteria-body">
+                <strong>Citizenship Requirement</strong>
+                <span class="criteria-detail" id="criterionCitizenshipText">Evaluating...</span>
+              </div>
+            </div>
+
+            <div class="criteria-item" id="criterionLegal">
+              <div class="criteria-indicator"></div>
+              <div class="criteria-body">
+                <strong>Legal & Mental Competence</strong>
+                <span class="criteria-detail" id="criterionLegalText">Evaluating...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Milestone / Future Eligible Date Notice (Shown if underage) -->
+          <div class="underage-notice hidden" id="underageNotice">
+            <div class="notice-icon">⏳</div>
+            <div>
+              <strong>Voting Milestone Countdown</strong>
+              <p id="countdownText">You will become eligible to vote in X days on YYYY-MM-DD.</p>
+            </div>
+          </div>
+
+          <!-- Next Steps & Recommendations -->
+          <div class="recommendation-box" id="recommendationBox">
+            <h4 id="recommendationTitle">Next Steps:</h4>
+            <ul id="recommendationList"></ul>
+          </div>
+
+          <!-- Print / Export Slip Button -->
+          <div class="result-actions">
+            <button class="btn btn-success" id="btnPrintSlip">
+              <span>🖨️ Print / Download Voter Slip</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- History / Verification Log Section -->
+    <section class="card history-card">
+      <div class="card-header history-header">
+        <div class="title-with-badge">
+          <div class="icon-circle">📜</div>
+          <div>
+            <h2>Session Verification Log</h2>
+            <p>Saved evaluation records stored locally in browser session</p>
+          </div>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-sm btn-outline" id="btnExportCSV">📥 Export CSV</button>
+          <button class="btn btn-sm btn-danger" id="btnClearHistory">🗑️ Clear History</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Applicant Name</th>
+              <th>Date of Birth</th>
+              <th>Age</th>
+              <th>Citizenship</th>
+              <th>State</th>
+              <th>Eligibility Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr class="no-records">
+              <td colspan="8">No verification records in this session yet. Check an applicant above to log history!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Project Academic Details Card -->
+    <section class="card academic-card">
+      <div class="card-header">
+        <div class="icon-circle">🎓</div>
+        <div>
+          <h2>Project Information & Technical Specifications</h2>
+          <p>College practical submission reference</p>
+        </div>
+      </div>
+      <div class="academic-grid">
+        <div class="academic-item">
+          <strong>Project Title:</strong>
+          <span>Automated Voting Eligibility Checker & Age Verification System</span>
+        </div>
+        <div class="academic-item">
+          <strong>Statutory Basis:</strong>
+          <span>Article 326 of Constitution of India / Universal Adult Suffrage (Representation of the People Act, 1950)</span>
+        </div>
+        <div class="academic-item">
+          <strong>Core Logic:</strong>
+          <span>Exact chronological leap-year compliant date delta calculation, boolean multi-factor validation</span>
+        </div>
+        <div class="academic-item">
+          <strong>Tech Stack:</strong>
+          <span>HTML5, CSS3, ES6 JavaScript, Python 3.12 (Tkinter GUI & CLI)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Voter Slip Modal / Container -->
+  <div class="modal-overlay hidden" id="slipModal">
+    <div class="slip-modal-content">
+      <div class="slip-print-area" id="slipPrintArea">
+        <div class="slip-header">
+          <div class="slip-seal">🏛️</div>
+          <div class="slip-titles">
+            <h2>OFFICIAL VOTING ELIGIBILITY EVALUATION SLIP</h2>
+            <p>Election Verification & Academic Demonstration Portal</p>
+          </div>
+        </div>
+        <hr class="slip-divider">
+
+        <div class="slip-details-grid">
+          <div class="slip-field">
+            <span class="slip-label">Applicant Name:</span>
+            <span class="slip-value" id="slipName">-</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">Date of Verification:</span>
+            <span class="slip-value" id="slipDate">-</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">Date of Birth:</span>
+            <span class="slip-value" id="slipDob">-</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">Verified Age:</span>
+            <span class="slip-value" id="slipAge">-</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">Citizenship Status:</span>
+            <span class="slip-value" id="slipCitizenship">-</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">State / Constituency:</span>
+            <span class="slip-value" id="slipState">-</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">Voter ID / EPIC:</span>
+            <span class="slip-value" id="slipVoterId">Not Specified / New Applicant</span>
+          </div>
+          <div class="slip-field">
+            <span class="slip-label">Evaluation Outcome:</span>
+            <span class="slip-value slip-outcome-badge" id="slipOutcome">-</span>
+          </div>
+        </div>
+
+        <div class="slip-summary-box">
+          <h4>Eligibility Breakdown Summary</h4>
+          <p id="slipSummaryText">Applicant evaluation complete.</p>
+        </div>
+
+        <div class="slip-footer">
+          <div class="slip-signature">
+            <div class="signature-line"></div>
+            <span>Authorized Verification Signature</span>
+          </div>
+          <div class="slip-stamp">
+            <div class="stamp-box">VERIFIED<br>SYSTEM COMPUTED</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slip-modal-actions no-print">
+        <button class="btn btn-primary" id="btnExecutePrint">🖨️ Print Slip</button>
+        <button class="btn btn-outline" id="btnCloseSlip">✖ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>© 2026 Voting Eligibility Checker • College Project Submission • Built with HTML, CSS, JavaScript & Python</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
